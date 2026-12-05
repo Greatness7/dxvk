@@ -217,7 +217,6 @@ void main() {
                 textureValue.r * ppl.bumpMatrix.y + textureValue.g * ppl.bumpMatrix.w);
             vec4 bump = samplePplTexture(stageIndex + 1u,
                 getPplStageTexcoord(stageIndex + 1u) + offset);
-            bump.a = textureValue.a;
 
             if (stage.colorOp == D3DTOP_BUMPENVMAPLUMINANCE) {
                 bump.rgb *= clamp(
@@ -247,10 +246,8 @@ void main() {
             case D3DTOP_ADDSIGNED:         value = arg1 + arg2 - 0.5; break;
             case D3DTOP_ADDSIGNED2X:       value = 2.0 * (arg1 + arg2) - 1.0; break;
             case D3DTOP_SUBTRACT:          value = arg1 - arg2; break;
-            case D3DTOP_BLENDDIFFUSEALPHA: value = mix(arg1, arg2, diffuse.a); break;
-            case D3DTOP_BLENDTEXTUREALPHA:
-                writeValue = false;
-                break;
+            case D3DTOP_BLENDDIFFUSEALPHA: value = mix(arg2, arg1, diffuse.a); break;
+            case D3DTOP_BLENDTEXTUREALPHA: value = mix(arg2, arg1, textureValue.a); break;
             case D3DTOP_DOTPRODUCT3:
                 value = vec4(dot(arg1.rgb, arg2.rgb));
                 rgbOnly = true;
