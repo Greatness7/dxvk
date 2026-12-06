@@ -19,10 +19,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container: archlinux/archlinux:base-devel
     permissions:
       contents: write
 
     steps:
+    - name: Setup container
+      run: |
+        pacman -Syu --needed --noconfirm git meson mingw-w64-gcc glslang github-cli
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
     - name: Checkout code
       uses: actions/checkout@v6
       with:
@@ -34,24 +40,22 @@ jobs:
       uses: Joshua-Ashton/gcc-problem-matcher@master
 
     - name: Build 32-bit d3d9.dll
-      uses: WinterSnowfall/arch-mingw-github-action@v2
-      with:
-        command: |
-          meson setup \
-            --cross-file build-win32.txt \
-            --buildtype release \
-            -Ddebug=false \
-            -Doptimization=3 \
-            -Db_ndebug=true \
-            -Denable_dxgi=false \
-            -Denable_d3d8=false \
-            -Denable_d3d10=false \
-            -Denable_d3d11=false \
-            build
-          ninja -C build
-          # Upstream ships stripped binaries (package-release.sh);
-          # unstripped this DLL carries ~9 MB of DWARF.
-          i686-w64-mingw32-strip build/src/d3d9/d3d9.dll
+      run: |
+        meson setup \
+          --cross-file build-win32.txt \
+          --buildtype release \
+          -Ddebug=false \
+          -Doptimization=3 \
+          -Db_ndebug=true \
+          -Denable_dxgi=false \
+          -Denable_d3d8=false \
+          -Denable_d3d10=false \
+          -Denable_d3d11=false \
+          build
+        ninja -C build
+        # Upstream ships stripped binaries (package-release.sh);
+        # unstripped this DLL carries ~9 MB of DWARF.
+        i686-w64-mingw32-strip build/src/d3d9/d3d9.dll
 
     - name: Upload artifact
       uses: actions/upload-artifact@v7
